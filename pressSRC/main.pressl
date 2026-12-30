@@ -1,0 +1,285 @@
+# Jason C — developer profile, written in Press.
+#
+# `rho build` compiles this program together with the C WASI guest in guest/
+# (for string and WASI file I/O), then `./press` streams the static site into
+# dist/client/. All copy lives in site_data(); CSS and client JS are emitted
+# from the Press string chunks below.
+steal( sitegen @ c "cp $PRESS_SITE_ROOT/guest/sitegen.c {sandbox}/sitegen.c" )
+
+# Site copy. Edit here to change what the generated pages say.
+def(site_data)(
+{
+  "name": "Jason C",
+  "first_name": "Jason",
+  "last_name": "C",
+  "handle": "jason1015-coder",
+  "role": "Hobbyist developer & toolmaker",
+  "role_html": "Hobbyist developer &amp; toolmaker",
+  "location": "Coventry, UK",
+  "timezone": "Europe/London",
+  "github": "https://github.com/jason1015-coder",
+  "metropolis": "https://jason1015-coder.github.io/project-metropolis/",
+  "available": true,
+  "availability": "Open to opportunities and interesting side projects",
+  "description": "Jason C is a hobbyist developer in Coventry building open-source browser extensions and developer tools: Scriptura, a Qt and Rust code editor, weather, notes and 432Hz audio extensions.",
+  "intro": "A hobbyist developer in Coventry, making browser extensions and developer tools for problems I actually have. I read the docs first, most of the time.",
+  "repos": "10",
+  "commits": "437",
+  "years": "2"
+}
+)
+
+def(field, key)( get(site_data(), key) )
+def(availability_label)(
+  if(field("available"))( "Open to opportunities" )else( "Heads down" )
+)
+def(availability_note)(
+  if(field("available"))( get(site_data(), "availability") )else( "Heads down — issues are still read" )
+)
+
+# Base path from $PRESS_RHO_HOME/base.txt, written by scripts/build.sh
+# ("/" locally and on Freebuff Sites, "/website/" for GitHub Pages).
+def(site_base)(
+  let(raw = site_read("../base.txt"))(
+    if(len(raw) > 0)( raw )else( "/" )
+  )
+)
+
+
+# ------------------------------------------------------------ CSS ----
+def(css_0)("@font-face {\n  font-family: 'Inter Variable';\n  font-style: normal;\n  font-weight: 100 900;\n  font-display: swap;\n  src: url('fonts/inter-latin.woff2') format('woff2');\n}\n@font-face {\n  font-family: 'Bricolage Grotesque Variable';\n  font-style: normal;\n  font-weight: 200 800;\n  font-stretch: 75% 100%;\n  font-display: swap;\n  src: url('fonts/bricolage-grotesque-latin.woff2') format('woff2');\n}\n\n:root {\n  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;\n  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, sans-serif;\n  --color-bg: #0a0c0b;\n  --color-surface: #111514;\n  --color-surface-2: #171c1a;\n  --color-line: #232a27;\n  --color-line-strong: #37413c;\n  --color-fg: #e9eee9;\n  --color-muted: #98a39c;\n  --color-faint: #69746d;\n  --color-accent: #58a6ff;\n  --color-danger: #ff9b87;\n}\n\n*, *::before, *::after {\n  box-sizing: border-box;\n  border: 0 solid var(--color-line);\n  corner-shape: squircle;\n  scrollbar-width: thin;\n  scrollbar-color: var(--color-line-strong) transparent;\n}\n.round, .round::before, .round::after { corner-shape: round; }\nhtml {\n  background: var(--color-bg);\n  color-scheme: dark;\n  overscroll-behavior-y: none;\n}\nbody {\n  margin: 0;\n  background: var(--color-bg);\n  color: var(--color-fg);\n  font-family: var(--font-sans);\n  font-size: 15px;\n  letter-spacing: -0.008em;\n  -webkit-font-smoothing: antialiased;\n  -moz-osx-font-smoothing: grayscale;\n  text-rendering: optimizeLegibility;\n  overflow-x: clip;\n}\nhtml.preloading, html.preloading body { overflow: hidden; }\nbutton, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; }\na { color: inherit; text-decoration: none; }\nh1, h2, p, dl, dd, dt, ul { margin: 0; }\nul { padding: 0; list-style: none; }\nimg { display: block; max-width: 100%; user-select: none; }\n:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }\n::selection { background: var(--color-accent); color: var(--color-bg); }\n\n@keyframes drift-a {\n  from { transform: translate3d(0, 0, 0) scale(1); }\n  to { transform: translate3d(-10%, 12%, 0) scale(1.12); }\n}\n@keyframes drift-b {\n  from { transform: translate3d(0, 0, 0) scale(1.05); }\n")
+def(css_1)("  to { transform: translate3d(12%, -8%, 0) scale(0.95); }\n}\n@keyframes blink { to { opacity: 0; } }\n@keyframes pulse {\n  50% { opacity: 0.5; }\n}\n@keyframes mask-rise {\n  from { transform: translateY(110%); }\n  to { transform: translateY(0); }\n}\n@keyframes fade-up {\n  from { opacity: 0; transform: translateY(10px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n@keyframes fade-up-16 {\n  from { opacity: 0; transform: translateY(16px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n@keyframes pop-in {\n  from { opacity: 0; transform: scale(0.9); }\n  to { opacity: 1; transform: scale(1); }\n}\n@keyframes fade-in {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n\n.font-display {\n  font-family: var(--font-display);\n  font-variation-settings: 'opsz' 96, 'wdth' 100;\n  font-weight: 500;\n  letter-spacing: -0.035em;\n  line-height: 0.95;\n}\n.mono {\n  font-family: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;\n  font-size: 0.9em;\n  letter-spacing: -0.01em;\n  font-variant-ligatures: none;\n}\n.text-balance { text-wrap: balance; }\n.text-pretty { text-wrap: pretty; }\n.text-accent { color: var(--color-accent); }\n.text-muted { color: var(--color-muted); }\n.text-faint { color: var(--color-faint); }\n.text-fg { color: var(--color-fg); }\n.text-bg { color: var(--color-bg); }\n.tabular-nums { font-variant-numeric: tabular-nums; }\n.link-draw {\n  background-image: linear-gradient(currentColor, currentColor);\n  background-repeat: no-repeat;\n  background-size: 0% 1px;\n  background-position: 0 100%;\n  transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);\n}\n.link-draw:hover { background-size: 100% 1px; }\n.image-frame { background: var(--color-surface-2); overflow: hidden; position: relative; }\n.grid-lines {\n  background-image:\n    linear-gradient(to right, rgb(233 238 233 / 0.045) 1px, transparent 1px),\n    linear-gradient(to bottom, rgb(233 238 233 / 0.045) 1px, transparent 1px);\n  background-size: 72px 72px;\n}\n.grain {\n  opacity: 0.14;\n  mix-blend-mode: overlay;\n")
+def(css_2)("  background-image: url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.85 0 0 0 0 0.8 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\");\n}\n\n/* Preloader */\n.preloader {\n  display: none;\n  position: fixed;\n  inset: 0;\n  z-index: 100;\n  align-items: flex-end;\n  justify-content: space-between;\n  background: var(--color-accent);\n  color: var(--color-bg);\n  padding: 24px;\n  transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);\n}\nhtml.preloading .preloader { display: flex; }\n.preloader.exit { transform: translateY(-100%); }\n.preloader-name {\n  font-family: var(--font-display);\n  font-variation-settings: 'opsz' 96, 'wdth' 100;\n  font-weight: 500;\n  letter-spacing: -0.035em;\n  line-height: 0.95;\n  font-size: 28px;\n  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;\n}\n.preloader-sub {\n  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;\n  font-size: 10.5px;\n  text-transform: uppercase;\n  letter-spacing: 0.18em;\n  color: rgb(10 12 11 / 0.7);\n  margin-top: 4px;\n  animation: fade-in 0.5s ease 0.25s both;\n}\n.preloader-count {\n  font-family: var(--font-display);\n  font-variation-settings: 'opsz' 96, 'wdth' 100;\n  font-weight: 500;\n  letter-spacing: -0.035em;\n  font-variant-numeric: tabular-nums;\n  font-size: 80px;\n  line-height: 1;\n}\n@media (min-width: 640px) {\n  .preloader { padding: 40px; }\n  .preloader-name { font-size: 40px; }\n  .preloader-count { font-size: 140px; }\n}\n\n/* Navigation */\n.nav {\n  position: fixed;\n  top: 0; left: 0; right: 0;\n  z-index: 40;\n  border-bottom: 1px solid rgb(35 42 39 / 0.7);\n  background: rgb(10 12 11 / 0.75);\n  backdrop-filter: blur(12px);\n  -webkit-backdrop-filter: blur(12px);\n  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);\n}\n.nav.hidden { transform: translateY(-100%); }\n.nav-inner {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 64px;\n  max-width: 1400px;\n  margin: 0 auto;\n  padding: 0 20px;\n}\n")
+def(css_3)("@media (min-width: 640px) { .nav-inner { padding: 0 32px; } }\n.brand { display: flex; align-items: center; gap: 10px; }\n.brand-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--color-accent); }\n.brand-name { font-family: var(--font-display); font-variation-settings: 'opsz' 96, 'wdth' 100; font-weight: 500; letter-spacing: -0.035em; line-height: 1; font-size: 19px; }\n.brand-handle { display: none; font-size: 10.5px; color: var(--color-faint); }\n@media (min-width: 640px) { .brand-handle { display: inline; } }\n.nav-links { display: flex; align-items: center; gap: 20px; }\n@media (min-width: 640px) { .nav-links { gap: 28px; } }\n.nav-link { font-size: 13.5px; color: var(--color-muted); transition: color 0.3s; }\n.nav-link:hover, .nav-link.active { color: var(--color-fg); }\n.nav-time {\n  display: none;\n  align-items: center;\n  gap: 8px;\n  border-left: 1px solid var(--color-line);\n  padding-left: 20px;\n  font-size: 11px;\n  color: var(--color-faint);\n  font-variant-numeric: tabular-nums;\n}\n@media (min-width: 1024px) { .nav-time { display: inline-flex; } }\n\n/* Hero */\n.hero {\n  position: relative;\n  display: flex;\n  min-height: 100svh;\n  flex-direction: column;\n  justify-content: flex-end;\n  overflow: hidden;\n}\n.hero-field {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 97%);\n  mask-image: linear-gradient(to bottom, #000 55%, transparent 97%);\n}\n.hero-field > .grid-lines { position: absolute; inset: 0; }\n.hero-glows { position: absolute; inset: 0; animation: fade-in 1.6s ease both; }\n.glow {\n  position: absolute;\n  border-radius: 9999px;\n  filter: blur(64px);\n}\n.glow-a {\n  top: -30%; right: -10%; height: 85%; width: 65%;\n  background: radial-gradient(closest-side, rgb(88 166 255 / 0.22), transparent);\n  animation: drift-a 24s ease-in-out infinite alternate;\n}\n.glow-b {\n  top: 8%; left: -14%; height: 75%; width: 55%;\n  background: radial-gradient(closest-side, rgb(216 180 254 / 0.08), transparent);\n  animation: drift-b 28s ease-in-out infinite alternate;\n}\n.hero-field > .grain { position: absolute; inset: 0; }\n.hero-content {\n  position: relative;\n  width: 100%;\n")
+def(css_4)("  max-width: 1400px;\n  margin: 0 auto;\n  padding: 112px 20px 40px;\n}\n@media (min-width: 640px) { .hero-content { padding: 112px 32px 56px; } }\n.status {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  column-gap: 12px;\n  row-gap: 8px;\n  font-size: 11px;\n  text-transform: uppercase;\n  letter-spacing: 0.16em;\n  color: var(--color-muted);\n  animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;\n}\n.status-open { display: inline-flex; align-items: center; gap: 8px; color: var(--color-accent); }\n.status-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--color-accent); animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }\n.status-sep { color: var(--color-faint); }\n.name-row {\n  margin-top: 24px;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-end;\n  column-gap: 24px;\n  row-gap: 20px;\n}\n@media (min-width: 640px) { .name-row { column-gap: 32px; } }\n.hero-name { font-family: var(--font-display); font-variation-settings: 'opsz' 96, 'wdth' 100; font-weight: 500; letter-spacing: -0.035em; line-height: 0.95; font-size: clamp(56px, 11.5vw, 176px); }\n.name-mask { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }\n.name-word { display: block; animation: mask-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }\n.name-word.w0 { animation-delay: 0.2s; }\n.name-word.w1 { animation-delay: 0.3s; }\n.portrait-wrap {\n  position: relative;\n  flex-shrink: 0;\n  margin-bottom: 4px;\n  animation: pop-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;\n}\n@media (min-width: 640px) { .portrait-wrap { margin-bottom: 8px; } }\n.portrait-glow {\n  position: absolute;\n  inset: -16px;\n  border-radius: 28px;\n  pointer-events: none;\n  background: radial-gradient(closest-side, rgb(88 166 255 / 0.22), transparent);\n  filter: blur(24px);\n}\n.portrait {\n  position: relative;\n  width: clamp(84px, 13vw, 164px);\n  height: clamp(84px, 13vw, 164px);\n  border-radius: 20px;\n}\n.portrait img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  transform: scale(1.12);\n  will-change: transform;\n}\n")
+def(css_5)(".hero-copy { margin-top: 32px; max-width: 672px; animation: fade-up-16 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both; }\n.hero-tagline { font-family: var(--font-display); font-variation-settings: 'opsz' 96, 'wdth' 100; font-weight: 500; letter-spacing: -0.035em; line-height: 1.12; font-size: 26px; text-wrap: balance; }\n@media (min-width: 640px) { .hero-tagline { font-size: 32px; } }\n.hero-intro { margin-top: 16px; font-size: 16.5px; line-height: 1.625; color: var(--color-muted); text-wrap: pretty; }\n@media (min-width: 640px) { .hero-intro { font-size: 17.5px; } }\n.hero-actions { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }\n.btn-primary {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  height: 48px;\n  padding: 0 24px;\n  border-radius: 12px;\n  background: var(--color-accent);\n  color: var(--color-bg);\n  font-size: 14.5px;\n  font-weight: 500;\n  transition: background-color 0.2s;\n  white-space: nowrap;\n}\n.btn-primary:hover { background: #7cb9ff; }\n.btn-text {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 48px;\n  padding: 0 8px;\n  font-size: 14.5px;\n  color: var(--color-fg);\n}\n.icon { width: 16px; height: 16px; flex-shrink: 0; }\n.magnetic { display: inline-block; will-change: transform; }\n.hero-stats {\n  margin-top: 48px;\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 16px;\n  border-top: 1px solid var(--color-line);\n  padding-top: 24px;\n  max-width: 672px;\n  animation: fade-in 1s ease 0.9s both;\n}\n@media (min-width: 640px) { .hero-stats { gap: 32px; } }\n.stat-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--color-faint); }\n.stat-value { font-family: var(--font-display); font-variation-settings: 'opsz' 96, 'wdth' 100; font-weight: 500; letter-spacing: -0.035em; line-height: 1; margin-top: 6px; font-size: 34px; color: var(--color-fg); }\n@media (min-width: 640px) { .stat-value { font-size: 42px; } }\n\n/* Project Metropolis redirect */\n.city-section {\n  max-width: 1400px;\n  margin: 0 auto;\n  padding: 96px 20px 0;\n  scroll-margin-top: 80px;\n}\n@media (min-width: 640px) { .city-section { padding: 128px 32px 0; } }\n")
+def(css_6)(".city-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }\n.city-title { font-family: var(--font-display); font-variation-settings: 'opsz' 96, 'wdth' 100; font-weight: 500; letter-spacing: -0.035em; line-height: 0.95; font-size: 44px; }\n@media (min-width: 640px) { .city-title { font-size: 64px; } }\n.city-caption { display: none; padding-bottom: 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--color-faint); }\n@media (min-width: 640px) { .city-caption { display: block; } }\n.city-body { margin-top: 24px; display: flex; flex-direction: column; gap: 32px; }\n@media (min-width: 1024px) { .city-body { flex-direction: row; align-items: flex-end; justify-content: space-between; } }\n.city-text { max-width: 672px; font-size: 16.5px; line-height: 1.625; color: var(--color-muted); text-wrap: pretty; }\n.city-text a { color: var(--color-accent); }\n.city-cta { flex-shrink: 0; }\n\n/* Footer */\n.footer { margin-top: 128px; border-top: 1px solid var(--color-line); }\n@media (min-width: 640px) { .footer { margin-top: 176px; } }\n.footer-inner { max-width: 1400px; margin: 0 auto; padding: 80px 20px; }\n@media (min-width: 640px) { .footer-inner { padding: 112px 32px; } }\n.footer-grid { display: grid; gap: 56px; }\n@media (min-width: 1024px) { .footer-grid { grid-template-columns: 1.2fr 1fr; gap: 96px; } }\n.footer-kicker { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--color-faint); }\n.footer-title { margin-top: 20px; font-family: var(--font-display); font-variation-settings: 'opsz' 96, 'wdth' 100; font-weight: 500; letter-spacing: -0.035em; line-height: 0.95; font-size: clamp(44px, 7vw, 112px); }\n.footer-cta-row { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 32px; row-gap: 12px; }\n.footer-btn { display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 24px; border-radius: 12px; background: var(--color-accent); color: var(--color-bg); font-size: 15px; font-weight: 500; transition: background-color 0.2s; }\n.footer-btn:hover { background: #7cb9ff; }\n")
+def(css_7)(".footer-note { max-width: 260px; font-size: 10.5px; line-height: 1.65; text-transform: uppercase; letter-spacing: 0.12em; color: var(--color-faint); }\n.elsewhere-card { position: relative; overflow: hidden; border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-surface); padding: 24px; }\n@media (min-width: 640px) { .elsewhere-card { padding: 32px; } }\n.elsewhere-glow { position: absolute; right: -64px; top: -80px; width: 224px; height: 224px; border-radius: 9999px; pointer-events: none; background: rgb(88 166 255 / 0.1); filter: blur(64px); }\n.elsewhere-title { position: relative; font-size: 10px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--color-faint); }\n.elsewhere-list { position: relative; margin-top: 20px; border-top: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }\n.elsewhere-list li + li { border-top: 1px solid var(--color-line); }\n.elsewhere-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; font-size: 14.5px; color: rgb(233 238 233 / 0.9); transition: color 0.3s; }\n.elsewhere-link:hover { color: var(--color-accent); }\n.elsewhere-link .icon { color: var(--color-faint); transition: transform 0.3s, color 0.3s; }\n.elsewhere-link:hover .icon { transform: translate(2px, -2px); color: var(--color-accent); }\n.elsewhere-copy { position: relative; margin-top: 20px; font-size: 13px; line-height: 1.625; color: var(--color-muted); }\n.footer-bottom { margin-top: 96px; border-top: 1px solid var(--color-line); padding-top: 32px; display: grid; gap: 24px; font-size: 13px; }\n@media (min-width: 640px) { .footer-bottom { grid-template-columns: repeat(3, minmax(0, 1fr)); } }\n.socials { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 8px; }\n.socials a { color: var(--color-muted); transition: color 0.3s; }\n.socials a:hover { color: var(--color-fg); }\n.footer-meta { font-size: 11px; color: var(--color-faint); }\n@media (min-width: 640px) {\n  .footer-meta.center { text-align: center; }\n  .footer-meta.right { text-align: right; }\n}\n\n/* Scroll-triggered motion */\n")
+def(css_8)(".mask-line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }\n.mask-inner { display: block; transform: translateY(110%); transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1); }\n.in-view .mask-inner { transform: translateY(0); }\n.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }\n.reveal.in-view { opacity: 1; transform: translateY(0); }\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n  }\n  .mask-inner { transform: none; }\n  .reveal { opacity: 1; transform: none; }\n}\n")
+def(emit_css)(
+  (
+    site_begin("dist/client/styles.css"),
+    site_put(css_0()),
+    site_put(css_1()),
+    site_put(css_2()),
+    site_put(css_3()),
+    site_put(css_4()),
+    site_put(css_5()),
+    site_put(css_6()),
+    site_put(css_7()),
+    site_put(css_8()),
+    site_end()
+  )
+)
+
+# --------------------------------------------------------- client JS ----
+def(js_0)("/* Client behaviour for the Press-generated developer profile. */\n(() => {\n  'use strict';\n  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n  const $ = (s, r = document) => r.querySelector(s);\n  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));\n\n  /* Preloader: counter 000 -> 100, then slide up once per tab. */\n  const pre = $('#preloader');\n  if (pre && document.documentElement.classList.contains('preloading')) {\n    const countEl = $('#preloader-count');\n    const ease = (t) => {\n      // cubic-bezier(0.4, 0, 0.2, 1)\n      let lo = 0, hi = 1, u = t;\n      for (let i = 0; i < 8; i++) {\n        const x = 3 * (1 - u) * (1 - u) * u * 0.4 + 3 * (1 - u) * u * u * 0.2 + u * u * u;\n        if (x < t) lo = u; else hi = u;\n        u = (lo + hi) / 2;\n      }\n      return 3 * (1 - u) * (1 - u) * u + 3 * (1 - u) * u * u + u * u * u;\n    };\n    const start = performance.now();\n    const tick = (now) => {\n      const p = Math.min(1, (now - start) / 1100);\n      countEl.textContent = String(Math.round(ease(p) * 100)).padStart(3, '0');\n      if (p < 1) requestAnimationFrame(tick);\n    };\n    requestAnimationFrame(tick);\n    window.setTimeout(() => {\n      pre.classList.add('exit');\n      document.documentElement.classList.remove('preloading');\n      try { sessionStorage.setItem('preloaded', '1'); } catch (_) {}\n      window.setTimeout(() => pre.remove(), 850);\n    }, 1450);\n  } else if (pre) {\n    pre.remove();\n  }\n\n  /* Coventry local time in the nav and footer. */\n  const fmtTime = new Intl.DateTimeFormat('en-GB', {\n    hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London',\n  });\n  const tickTime = () => {\n    const now = fmtTime.format(new Date());\n    $$('[data-local-time]').forEach((el) => { el.textContent = now; });\n  };\n  tickTime();\n  window.setInterval(tickTime, 15_000);\n\n  /* Footer copyright year. */\n  $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });\n\n  /* Nav hides on scroll down past 120px, returns on scroll up. */\n  const nav = $('#nav');\n  let lastY = window.scrollY;\n  let scrollQueued = false;\n  const onScroll = () => {\n    if (scrollQueued) return;\n")
+def(js_1)("    scrollQueued = true;\n    requestAnimationFrame(() => {\n      const y = window.scrollY;\n      nav.classList.toggle('hidden', y > lastY && y > 120);\n      lastY = y;\n      scrollQueued = false;\n    });\n  };\n  window.addEventListener('scroll', onScroll, { passive: true });\n\n  /* Avatar parallax (strength 3%). */\n  const portrait = $('.portrait');\n  const portraitImg = portrait ? $('img', portrait) : null;\n  if (!reduced && portrait && portraitImg) {\n    const updateParallax = () => {\n      const rect = portrait.getBoundingClientRect();\n      const vh = window.innerHeight || 1;\n      const progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));\n      const y = (-3 + progress * 6).toFixed(2);\n      portraitImg.style.transform = 'scale(1.12) translate3d(0,' + y + '%,0)';\n    };\n    window.addEventListener('scroll', updateParallax, { passive: true });\n    window.addEventListener('resize', updateParallax);\n    updateParallax();\n  }\n\n  /* Scroll-triggered masked line reveals and fade-ups. */\n  if (reduced || !('IntersectionObserver' in window)) {\n    $$('[data-lines], [data-reveal]').forEach((el) => el.classList.add('in-view'));\n  } else {\n    const linesObserver = new IntersectionObserver((entries, obs) => {\n      entries.forEach((entry) => {\n        if (entry.isIntersecting) { entry.target.classList.add('in-view'); obs.unobserve(entry.target); }\n      });\n    }, { rootMargin: '0px 0px -5% 0px' });\n    const revealObserver = new IntersectionObserver((entries, obs) => {\n      entries.forEach((entry) => {\n        if (entry.isIntersecting) { entry.target.classList.add('in-view'); obs.unobserve(entry.target); }\n      });\n    }, { rootMargin: '0px 0px -8% 0px' });\n    $$('[data-lines]').forEach((el) => linesObserver.observe(el));\n    $$('[data-reveal]').forEach((el) => revealObserver.observe(el));\n  }\n\n  /* Magnetic buttons: spring toward the cursor. */\n  if (!reduced && !matchMedia('(hover: none)').matches) {\n    $$('[data-magnetic]').forEach((wrap) => {\n      let tx = 0, ty = 0, x = 0, y = 0, vx = 0, vy = 0, raf = 0, active = false;\n      const loop = () => {\n        const dt = 1 / 60;\n        const ax = (220 * (tx - x) - 18 * vx) / 0.4;\n")
+def(js_2)("        const ay = (220 * (ty - y) - 18 * vy) / 0.4;\n        vx += ax * dt; vy += ay * dt;\n        x += vx * dt; y += vy * dt;\n        wrap.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';\n        if (active || Math.abs(x) > 0.05 || Math.abs(y) > 0.05 || Math.abs(vx) > 0.05 || Math.abs(vy) > 0.05) {\n          raf = requestAnimationFrame(loop);\n        } else {\n          wrap.style.transform = '';\n          raf = 0;\n        }\n      };\n      const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };\n      wrap.addEventListener('mousemove', (e) => {\n        const rect = wrap.getBoundingClientRect();\n        tx = (e.clientX - rect.left - rect.width / 2) * 0.3;\n        ty = (e.clientY - rect.top - rect.height / 2) * 0.3;\n        active = true; wake();\n      });\n      wrap.addEventListener('mouseleave', () => { active = false; tx = 0; ty = 0; wake(); });\n    });\n  }\n\n  /* Client-side routing: unknown paths go home, /#city scrolls smoothly. */\n  const base = ($('base')?.getAttribute('href') || '/').replace(/\\/$/, '');\n  const relPath = window.location.pathname.slice(base.length) || '/';\n  if (relPath !== '/' && relPath !== '/index.html') {\n    window.history.replaceState(null, '', base + '/');\n  }\n  const setCityActive = () => {\n    $$('.nav-link').forEach((a) => {\n      a.classList.toggle('active', a.getAttribute('href') === (base || '') + '/#city' && window.location.hash === '#city');\n    });\n  };\n  const scrollToCity = () => {\n    setCityActive();\n    const target = $('#city');\n    if (target) window.setTimeout(() => target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }), 50);\n  };\n  $$('a[href$=\"#city\"]').forEach((a) => {\n    a.addEventListener('click', (e) => {\n      e.preventDefault();\n      window.history.pushState(null, '', (base || '') + '/#city');\n      scrollToCity();\n    });\n  });\n  window.addEventListener('hashchange', () => {\n    if (window.location.hash === '#city') scrollToCity(); else setCityActive();\n  });\n  window.addEventListener('popstate', setCityActive);\n  if (window.location.hash === '#city') scrollToCity(); else setCityActive();\n\n  /* Live GitHub stats with a 30-minute localStorage cache. */\n")
+def(js_3)("  const API = 'https://api.github.com';\n  const OWNER = 'jason1015-coder';\n  const CACHE_KEY = 'github-stats:v1';\n  const CACHE_TTL = 30 * 60 * 1000;\n  const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;\n  const fmtNum = (n) => Number(n).toLocaleString('en-GB');\n\n  const yearsSince = (createdAt) => {\n    const created = new Date(createdAt).getTime();\n    if (!Number.isFinite(created)) return 0;\n    return Math.max(0, Math.floor((Date.now() - created) / YEAR_MS));\n  };\n  const applyStats = (stats) => {\n    if (typeof stats.repos === 'number') {\n      const el = $('[data-stat=\"repos\"]');\n      if (el) el.textContent = fmtNum(stats.repos);\n    }\n    if (typeof stats.commits === 'number') {\n      const el = $('[data-stat=\"commits\"]');\n      if (el) el.textContent = fmtNum(stats.commits);\n    }\n    if (typeof stats.years === 'number') {\n      const el = $('[data-stat=\"years\"]');\n      if (el) el.textContent = fmtNum(stats.years);\n    }\n  };\n  const readCache = () => {\n    try {\n      const parsed = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');\n      if (!parsed || typeof parsed.repos !== 'number' || typeof parsed.commits !== 'number' ||\n          typeof parsed.createdAt !== 'string' || typeof parsed.at !== 'number') return null;\n      return parsed;\n    } catch (_) { return null; }\n  };\n  const writeCache = (entry) => {\n    try { localStorage.setItem(CACHE_KEY, JSON.stringify(entry)); } catch (_) {}\n  };\n  const cached = readCache();\n  if (cached) {\n    applyStats({ repos: cached.repos, commits: cached.commits, years: yearsSince(cached.createdAt) });\n  }\n  if (cached && Date.now() - cached.at < CACHE_TTL) return;\n\n  const headers = { Accept: 'application/vnd.github+json' };\n  const countCommits = async (repo, signal) => {\n    const res = await fetch(`${API}/repos/${OWNER}/${repo}/commits?per_page=1`, { headers, signal });\n    if (!res.ok) throw new Error('GitHub answered ' + res.status);\n    const link = res.headers.get('link');\n    if (!link) {\n      const body = await res.json();\n      return Array.isArray(body) ? body.length : 0;\n    }\n    const last = /[?&]page=(\\d+)>;\\s*rel=\"last\"/.exec(link);\n    return last ? Number(last[1]) : 1;\n  };\n")
+def(js_4)("  const controller = new AbortController();\n  (async () => {\n    try {\n      const [userRes, reposRes] = await Promise.all([\n        fetch(`${API}/users/${OWNER}`, { headers, signal: controller.signal }),\n        fetch(`${API}/users/${OWNER}/repos?per_page=100&sort=pushed`, { headers, signal: controller.signal }),\n      ]);\n      if (!userRes.ok || !reposRes.ok) return;\n      const user = await userRes.json();\n      const repos = await reposRes.json();\n      if (!user.created_at || !Array.isArray(repos)) return;\n      const owned = repos.filter((r) => !r.fork && !r.archived).map((r) => r.name);\n      const counts = await Promise.all(owned.map((name) => countCommits(name, controller.signal).catch(() => null)));\n      if (counts.some((c) => c === null)) return;\n      const entry = {\n        repos: repos.length,\n        commits: counts.reduce((a, b) => a + (b || 0), 0),\n        createdAt: user.created_at,\n        at: Date.now(),\n      };\n      if (entry.commits > 0) {\n        applyStats({ repos: entry.repos, commits: entry.commits, years: yearsSince(entry.createdAt) });\n        writeCache(entry);\n      }\n    } catch (_) { /* rate limited or offline: keep displayed numbers */ }\n  })();\n})();\n")
+def(emit_js)(
+  (
+    site_begin("dist/client/app.js"),
+    site_put(js_0()),
+    site_put(js_1()),
+    site_put(js_2()),
+    site_put(js_3()),
+    site_put(js_4()),
+    site_end()
+  )
+)
+
+# ----------------------------------------------------------- HTML ----
+def(emit_index)(
+  (
+    site_begin("dist/client/index.html"),
+    site_put("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"dark\">\n<meta name=\"theme-color\" content=\"#0a0c0b\">\n"),
+    site_put("<title>"),
+    site_put(field("name")),
+    site_put(" — "),
+    site_put(field("role_html")),
+    site_put("</title>"),
+    site_put("\n<meta name=\"description\" "),
+    site_put("content=\""),
+    site_put(field("description")),
+    site_put("\""),
+    site_put(">\n<link rel=\"icon\" type=\"image/svg+xml\" href=\"favicon.svg\">\n<base href=\""),
+    site_put(site_base()),
+    site_put("\">\n<link rel=\"stylesheet\" href=\"styles.css\">\n<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('preloaded'))document.documentElement.classList.add('preloading')</script>\n</head>\n<body>\n<div id=\"preloader\" class=\"preloader\">\n<div>\n"),
+    site_put("<p class=\"preloader-name\">"),
+    site_put(field("name")),
+    site_put("</p>"),
+    site_put("\n<p class=\"preloader-sub mono\">hello, i am jason</p>\n</div>\n<p id=\"preloader-count\" class=\"preloader-count\">000</p>\n</div>\n<header id=\"nav\" class=\"nav\">\n<div class=\"nav-inner\">\n<a href=\"./\" class=\"brand\"><span class=\"brand-dot round\"></span>"),
+    site_put("<span class=\"brand-name\">"),
+    site_put(field("name")),
+    site_put("</span>"),
+    site_put("<span class=\"brand-handle mono\">/"),
+    site_put(field("handle")),
+    site_put("</span>"),
+    site_put("</a>\n<nav class=\"nav-links\">\n<a href=\"#city\" class=\"nav-link link-draw\">City</a>\n<a "),
+    site_put("href=\""),
+    site_put(field("github")),
+    site_put("\" class=\"nav-link link-draw\">GitHub"),
+    site_put("</a>\n<span class=\"nav-time mono\">"),
+    site_put(field("location")),
+    site_put(" <span data-local-time></span>"),
+    site_put("</span>\n</nav>\n</div>\n</header>\n<main>\n<section class=\"hero\">\n<div aria-hidden=\"true\" class=\"hero-field\">\n<div class=\"grid-lines\"></div>\n<div class=\"hero-glows\">\n<div class=\"glow glow-a round\"></div>\n<div class=\"glow glow-b round\"></div>\n</div>\n<div class=\"grain\"></div>\n</div>\n<div class=\"hero-content\">\n<div class=\"status mono\">\n<span class=\"status-open\">"),
+    site_put("<span class=\"status-dot round\"></span>"),
+    site_put(availability_label()),
+    site_put("</span>"),
+    site_put("\n<span class=\"status-sep\">/</span>\n"),
+    site_put("<span>"),
+    site_put(field("location")),
+    site_put("</span>"),
+    site_put("\n<span class=\"status-sep\">/</span>\n"),
+    site_put("<span>"),
+    site_put(field("role_html")),
+    site_put("</span>"),
+    site_put("\n</div>\n<div class=\"name-row\">\n<h1 class=\"hero-name\">\n<span class=\"name-mask\">"),
+    site_put("<span class=\"name-word w0\">"),
+    site_put(field("first_name")),
+    site_put("</span>"),
+    site_put("</span>\n<span class=\"name-mask\">"),
+    site_put("<span class=\"name-word w1\">"),
+    site_put(field("last_name")),
+    site_put("</span>"),
+    site_put("</span>\n</h1>\n<div class=\"portrait-wrap\">\n<div aria-hidden=\"true\" class=\"portrait-glow\"></div>\n"),
+    site_put("<div class=\"portrait image-frame\"><img src=\"images/avatar.jpg\" alt=\""),
+    site_put(field("name")),
+    site_put("\" loading=\"lazy\"></div>"),
+    site_put("\n</div>\n</div>\n<div class=\"hero-copy\">\n<p class=\"hero-tagline\">I build the things I <span class=\"text-accent\">wished existed</span>.</p>\n"),
+    site_put("<p class=\"hero-intro\">"),
+    site_put(field("intro")),
+    site_put("</p>"),
+    site_put("\n<div class=\"hero-actions\">\n<div class=\"magnetic\" data-magnetic><a href=\"https://jason1015-coder.github.io/project-metropolis/\" class=\"btn-primary\">Explore Project Metropolis <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a></div>\n"),
+    site_put("<a href=\""),
+    site_put(field("github")),
+    site_put("\" class=\"btn-text link-draw\">GitHub"),
+    site_put(" <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a>\n</div>\n</div>\n<dl class=\"hero-stats\">\n<div><dt class=\"stat-label mono\">public repos</dt><dd class=\"stat-value\" "),
+    site_put("data-stat=\"repos\">"),
+    site_put(field("repos")),
+    site_put("</dd>"),
+    site_put("</div>\n<div><dt class=\"stat-label mono\">total commits</dt><dd class=\"stat-value\" "),
+    site_put("data-stat=\"commits\">"),
+    site_put(field("commits")),
+    site_put("</dd>"),
+    site_put("</div>\n<div><dt class=\"stat-label mono\">years on GitHub</dt><dd class=\"stat-value\" "),
+    site_put("data-stat=\"years\">"),
+    site_put(field("years")),
+    site_put("</dd>"),
+    site_put("</div>\n</dl>\n</div>\n</section>\n<section id=\"city\" class=\"city-section\">\n<div class=\"city-head\">\n<h2 class=\"city-title\">Project Metropolis</h2>\n<p class=\"city-caption mono\">live from github.com/jason1015-coder</p>\n</div>\n<div class=\"city-body\">\n<p class=\"city-text\">The connected sand table with roads has moved to its own page. Visit the <a href=\"https://jason1015-coder.github.io/project-metropolis/\" class=\"link-draw text-accent\">Project Metropolis</a> for the live city visualization with auto-updating districts and lazy-loaded GitHub stats.</p>\n<a href=\"https://jason1015-coder.github.io/project-metropolis/\" class=\"btn-primary city-cta\">Open the city <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>\n</div>\n</section>\n</main>\n<footer id=\"contact\" class=\"footer\">\n<div class=\"footer-inner\">\n<div class=\"footer-grid\">\n<div>\n<p class=\"footer-kicker mono\">Contact / GitHub</p>\n<h2 class=\"footer-title\" data-lines>\n<span class=\"mask-line\"><span class=\"mask-inner\" style=\"transition-delay:0s\">Let’s make the</span></span>\n<span class=\"mask-line\"><span class=\"mask-inner\" style=\"transition-delay:0.1s\">thing you <span class=\"text-accent\">wish existed</span></span></span>\n</h2>\n<div class=\"footer-cta-row reveal\" data-reveal style=\"transition-delay:0.2s\">\n<div class=\"magnetic\" data-magnetic><a href=\"https://github.com/jason1015-coder\" class=\"footer-btn\">github.com/jason1015-coder <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a></div>\n"),
+    site_put("<p class=\"footer-note mono\">"),
+    site_put(availability_note()),
+    site_put("</p>"),
+    site_put("\n</div>\n</div>\n<div class=\"reveal\" data-reveal style=\"transition-delay:0.15s\">\n<div class=\"elsewhere-card\">\n<div aria-hidden=\"true\" class=\"elsewhere-glow\"></div>\n<p class=\"elsewhere-title mono\">Elsewhere</p>\n<ul class=\"elsewhere-list\">\n<li><a href=\"https://github.com/jason1015-coder\" class=\"elsewhere-link\">GitHub profile <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a></li>\n<li><a href=\"https://github.com/jason1015-coder?tab=repositories\" class=\"elsewhere-link\">All repositories <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a></li>\n</ul>\n<p class=\"elsewhere-copy\">Bugs, ideas and pull requests are all welcome in the open. If one of these tools should exist, that is usually how it starts.</p>\n</div>\n</div>\n</div>\n<div class=\"footer-bottom\">\n<ul class=\"socials\">\n<li><a href=\"https://github.com/jason1015-coder\" class=\"link-draw\">GitHub</a></li>\n<li><a href=\"https://docs.nanocollective.org/collective/whitepapers/scriptura/\" class=\"link-draw\">Scriptura docs</a></li>\n<li><a href=\"https://nanocollective.org\" class=\"link-draw\">Nano Collective</a></li>\n</ul>\n<p class=\"footer-meta mono center\">Coventry, UK, <span data-local-time></span></p>\n"),
+    site_put("<p class=\"footer-meta mono right\">© <span data-year></span> "),
+    site_put(field("name")),
+    site_put(" · open source on GitHub</p>"),
+    site_put("\n</div>\n</div>\n</footer>\n<script src=\"app.js\" defer></script>\n</body>\n</html>\n"),
+    site_end()
+  )
+)
+
+# 404.html is an exact copy of index.html so GitHub Pages boots the
+# client router on unknown paths.
+def(emit_404)(
+  (
+    site_begin("dist/client/404.html"),
+    site_put("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"dark\">\n<meta name=\"theme-color\" content=\"#0a0c0b\">\n"),
+    site_put("<title>"),
+    site_put(field("name")),
+    site_put(" — "),
+    site_put(field("role_html")),
+    site_put("</title>"),
+    site_put("\n<meta name=\"description\" "),
+    site_put("content=\""),
+    site_put(field("description")),
+    site_put("\""),
+    site_put(">\n<link rel=\"icon\" type=\"image/svg+xml\" href=\"favicon.svg\">\n<base href=\""),
+    site_put(site_base()),
+    site_put("\">\n<link rel=\"stylesheet\" href=\"styles.css\">\n<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('preloaded'))document.documentElement.classList.add('preloading')</script>\n</head>\n<body>\n<div id=\"preloader\" class=\"preloader\">\n<div>\n"),
+    site_put("<p class=\"preloader-name\">"),
+    site_put(field("name")),
+    site_put("</p>"),
+    site_put("\n<p class=\"preloader-sub mono\">hello, i am jason</p>\n</div>\n<p id=\"preloader-count\" class=\"preloader-count\">000</p>\n</div>\n<header id=\"nav\" class=\"nav\">\n<div class=\"nav-inner\">\n<a href=\"./\" class=\"brand\"><span class=\"brand-dot round\"></span>"),
+    site_put("<span class=\"brand-name\">"),
+    site_put(field("name")),
+    site_put("</span>"),
+    site_put("<span class=\"brand-handle mono\">/"),
+    site_put(field("handle")),
+    site_put("</span>"),
+    site_put("</a>\n<nav class=\"nav-links\">\n<a href=\"#city\" class=\"nav-link link-draw\">City</a>\n<a "),
+    site_put("href=\""),
+    site_put(field("github")),
+    site_put("\" class=\"nav-link link-draw\">GitHub"),
+    site_put("</a>\n<span class=\"nav-time mono\">"),
+    site_put(field("location")),
+    site_put(" <span data-local-time></span>"),
+    site_put("</span>\n</nav>\n</div>\n</header>\n<main>\n<section class=\"hero\">\n<div aria-hidden=\"true\" class=\"hero-field\">\n<div class=\"grid-lines\"></div>\n<div class=\"hero-glows\">\n<div class=\"glow glow-a round\"></div>\n<div class=\"glow glow-b round\"></div>\n</div>\n<div class=\"grain\"></div>\n</div>\n<div class=\"hero-content\">\n<div class=\"status mono\">\n<span class=\"status-open\">"),
+    site_put("<span class=\"status-dot round\"></span>"),
+    site_put(availability_label()),
+    site_put("</span>"),
+    site_put("\n<span class=\"status-sep\">/</span>\n"),
+    site_put("<span>"),
+    site_put(field("location")),
+    site_put("</span>"),
+    site_put("\n<span class=\"status-sep\">/</span>\n"),
+    site_put("<span>"),
+    site_put(field("role_html")),
+    site_put("</span>"),
+    site_put("\n</div>\n<div class=\"name-row\">\n<h1 class=\"hero-name\">\n<span class=\"name-mask\">"),
+    site_put("<span class=\"name-word w0\">"),
+    site_put(field("first_name")),
+    site_put("</span>"),
+    site_put("</span>\n<span class=\"name-mask\">"),
+    site_put("<span class=\"name-word w1\">"),
+    site_put(field("last_name")),
+    site_put("</span>"),
+    site_put("</span>\n</h1>\n<div class=\"portrait-wrap\">\n<div aria-hidden=\"true\" class=\"portrait-glow\"></div>\n"),
+    site_put("<div class=\"portrait image-frame\"><img src=\"images/avatar.jpg\" alt=\""),
+    site_put(field("name")),
+    site_put("\" loading=\"lazy\"></div>"),
+    site_put("\n</div>\n</div>\n<div class=\"hero-copy\">\n<p class=\"hero-tagline\">I build the things I <span class=\"text-accent\">wished existed</span>.</p>\n"),
+    site_put("<p class=\"hero-intro\">"),
+    site_put(field("intro")),
+    site_put("</p>"),
+    site_put("\n<div class=\"hero-actions\">\n<div class=\"magnetic\" data-magnetic><a href=\"https://jason1015-coder.github.io/project-metropolis/\" class=\"btn-primary\">Explore Project Metropolis <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a></div>\n"),
+    site_put("<a href=\""),
+    site_put(field("github")),
+    site_put("\" class=\"btn-text link-draw\">GitHub"),
+    site_put(" <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a>\n</div>\n</div>\n<dl class=\"hero-stats\">\n<div><dt class=\"stat-label mono\">public repos</dt><dd class=\"stat-value\" "),
+    site_put("data-stat=\"repos\">"),
+    site_put(field("repos")),
+    site_put("</dd>"),
+    site_put("</div>\n<div><dt class=\"stat-label mono\">total commits</dt><dd class=\"stat-value\" "),
+    site_put("data-stat=\"commits\">"),
+    site_put(field("commits")),
+    site_put("</dd>"),
+    site_put("</div>\n<div><dt class=\"stat-label mono\">years on GitHub</dt><dd class=\"stat-value\" "),
+    site_put("data-stat=\"years\">"),
+    site_put(field("years")),
+    site_put("</dd>"),
+    site_put("</div>\n</dl>\n</div>\n</section>\n<section id=\"city\" class=\"city-section\">\n<div class=\"city-head\">\n<h2 class=\"city-title\">Project Metropolis</h2>\n<p class=\"city-caption mono\">live from github.com/jason1015-coder</p>\n</div>\n<div class=\"city-body\">\n<p class=\"city-text\">The connected sand table with roads has moved to its own page. Visit the <a href=\"https://jason1015-coder.github.io/project-metropolis/\" class=\"link-draw text-accent\">Project Metropolis</a> for the live city visualization with auto-updating districts and lazy-loaded GitHub stats.</p>\n<a href=\"https://jason1015-coder.github.io/project-metropolis/\" class=\"btn-primary city-cta\">Open the city <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>\n</div>\n</section>\n</main>\n<footer id=\"contact\" class=\"footer\">\n<div class=\"footer-inner\">\n<div class=\"footer-grid\">\n<div>\n<p class=\"footer-kicker mono\">Contact / GitHub</p>\n<h2 class=\"footer-title\" data-lines>\n<span class=\"mask-line\"><span class=\"mask-inner\" style=\"transition-delay:0s\">Let’s make the</span></span>\n<span class=\"mask-line\"><span class=\"mask-inner\" style=\"transition-delay:0.1s\">thing you <span class=\"text-accent\">wish existed</span></span></span>\n</h2>\n<div class=\"footer-cta-row reveal\" data-reveal style=\"transition-delay:0.2s\">\n<div class=\"magnetic\" data-magnetic><a href=\"https://github.com/jason1015-coder\" class=\"footer-btn\">github.com/jason1015-coder <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a></div>\n"),
+    site_put("<p class=\"footer-note mono\">"),
+    site_put(availability_note()),
+    site_put("</p>"),
+    site_put("\n</div>\n</div>\n<div class=\"reveal\" data-reveal style=\"transition-delay:0.15s\">\n<div class=\"elsewhere-card\">\n<div aria-hidden=\"true\" class=\"elsewhere-glow\"></div>\n<p class=\"elsewhere-title mono\">Elsewhere</p>\n<ul class=\"elsewhere-list\">\n<li><a href=\"https://github.com/jason1015-coder\" class=\"elsewhere-link\">GitHub profile <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a></li>\n<li><a href=\"https://github.com/jason1015-coder?tab=repositories\" class=\"elsewhere-link\">All repositories <svg class=\"icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a></li>\n</ul>\n<p class=\"elsewhere-copy\">Bugs, ideas and pull requests are all welcome in the open. If one of these tools should exist, that is usually how it starts.</p>\n</div>\n</div>\n</div>\n<div class=\"footer-bottom\">\n<ul class=\"socials\">\n<li><a href=\"https://github.com/jason1015-coder\" class=\"link-draw\">GitHub</a></li>\n<li><a href=\"https://docs.nanocollective.org/collective/whitepapers/scriptura/\" class=\"link-draw\">Scriptura docs</a></li>\n<li><a href=\"https://nanocollective.org\" class=\"link-draw\">Nano Collective</a></li>\n</ul>\n<p class=\"footer-meta mono center\">Coventry, UK, <span data-local-time></span></p>\n"),
+    site_put("<p class=\"footer-meta mono right\">© <span data-year></span> "),
+    site_put(field("name")),
+    site_put(" · open source on GitHub</p>"),
+    site_put("\n</div>\n</div>\n</footer>\n<script src=\"app.js\" defer></script>\n</body>\n</html>\n"),
+    site_end()
+  )
+)
+
+def(main)(
+  (
+    emit_css(),
+    emit_js(),
+    emit_index(),
+    emit_404()
+  )
+)
+
+main()
