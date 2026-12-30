@@ -24,17 +24,28 @@ jobs:
       - name: Install Press tools
         run: |
           curl -fsSL -o /tmp/presslang.deb https://github.com/press-lang/press/releases/download/v0.0.11/presslang.deb
-          ar p /tmp/presslang.deb data.tar.zst | sudo tar --zstd -xf - -C /
-          # rho's baked runtime source path for this release is /__w/press/press
-          sudo mkdir -p /__w/press
-          sudo git clone --depth 1 --branch v0.0.11 https://github.com/press-lang/press.git /__w/press/press
-          rho --help >/dev/null
+          mkdir -p "$RUNNER_TEMP/press"
+          dpkg-deb -x /tmp/presslang.deb "$RUNNER_TEMP/press"
+          echo "$RUNNER_TEMP/press/usr/bin" >> "$GITHUB_PATH"
+          # rho needs a press source checkout to find src/press-rt; link the
+          # pinned v0.0.11 checkout into the project as ./src.
+          git clone --depth 1 --branch v0.0.11 https://github.com/press-lang/press.git "$RUNNER_TEMP/press-src"
+          ln -s "$RUNNER_TEMP/press-src/src" src
+          "$RUNNER_TEMP/press/usr/bin/rho" --help >/dev/null
+
+      - name: Install WASI SDK (clang, wasm-ld, ld.lld)
+        run: |
+          curl -fsSL -o /tmp/wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-25/wasi-sdk-25.0-x86_64-linux.tar.gz
+          mkdir -p "$RUNNER_TEMP/wasi-sdk"
+          tar -xzf /tmp/wasi-sdk.tar.gz --strip-components=1 -C "$RUNNER_TEMP/wasi-sdk"
+          echo "WASI_SDK_PATH=$RUNNER_TEMP/wasi-sdk" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/wasi-sdk/bin" >> "$GITHUB_PATH"
 
       - name: Build the site with Press (/website/ base)
         run: npm run build:pages
 
       - name: Test generated site
-        run: npm test
+        run: PRESS_BASE=/website/ npm test
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

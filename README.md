@@ -22,7 +22,8 @@ same static site as before.
 ```sh
 npm run build        # dist/client (assets) + dist/client/404.html
 npm run build:pages  # same, with <base href="/website/"> for GitHub Pages
-npm test             # verify the generated site
+PRESS_BASE=/website/ npm test  # verify the generated /website/ site
+npm test             # verify a build made with the default / base
 ```
 
 Equivalent scripts without Node:
@@ -30,7 +31,7 @@ Equivalent scripts without Node:
 ```sh
 bash scripts/build.sh
 PRESS_BASE=/website/ bash scripts/build.sh
-python3 tests/test_site.py
+PRESS_BASE=/website/ python3 tests/test_site.py
 ```
 
 `scripts/build.sh` sets `PRESS_SITE_ROOT` (used by the C guest's `steal()`
