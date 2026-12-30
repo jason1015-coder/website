@@ -21,27 +21,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
+      - name: Install Press tools
+        run: |
+          curl -fsSL -o /tmp/presslang.deb https://github.com/press-lang/press/releases/download/v0.0.11/presslang.deb
+          ar p /tmp/presslang.deb data.tar.zst | sudo tar --zstd -xf - -C /
+          # rho's baked runtime source path for this release is /__w/press/press
+          sudo mkdir -p /__w/press
+          sudo git clone --depth 1 --branch v0.0.11 https://github.com/press-lang/press.git /__w/press/press
+          rho --help >/dev/null
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Build the site with Press (/website/ base)
+        run: npm run build:pages
 
-      - name: Typecheck
-        run: bun run typecheck
-
-      - name: Test
-        run: bun test tests
-
-      - name: Build for the /website/ subpath
-        run: bun run build:pages
-
-      # GitHub Pages serves 404.html for unknown paths. A copy of the SPA shell
-      # lets /website/work/<slug> boot and let the client router take over.
-      - name: Add SPA fallback
-        run: cp dist/client/index.html dist/client/404.html
+      - name: Test generated site
+        run: npm test
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

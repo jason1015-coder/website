@@ -1,5 +1,12 @@
 node_modules
 dist
+.rho
+press
+press.ll
+press.o
+press_unit_*.o
+pressINDEX
+press_plugins_gen.rs
 .wrangler
 .dev.vars
 .dev.vars.*

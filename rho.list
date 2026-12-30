@@ -1,0 +1,14 @@
+{
+  "languages": {
+    "c": [
+      {
+        "language": "c",
+        "library": "sitegen",
+        "command": "cp $PRESS_SITE_ROOT/guest/sitegen.c {sandbox}/sitegen.c"
+      }
+    ]
+  },
+  "runtimes": {},
+  "bridge": [],
+  "plugins": false
+}
